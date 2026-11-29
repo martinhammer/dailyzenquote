@@ -31,7 +31,7 @@ Per-user preference stored as the `mode` user value (`IUserConfig::getValueStrin
 Two Vite entry points (configured in `vite.config.ts`):
 
 - **`src/widget.ts`** → `Widget.vue` — Dashboard widget, registered via `OCA.Dashboard.register()`. Quote mode keeps the single-figure layout; On-This-Day modes render a carousel (left/right arrows, wrap-around, per-entry label lozenge, position counter). The label is hidden in events-only mode (redundant).
-- **`src/settings.ts`** → `Settings.vue` — Personal settings page (4-way radio), mounted on `#dailyzenquote-settings`; saves via `PUT /settings/mode`.
+- **`src/settings.ts`** → `Settings.vue` — Personal settings page (4-way radio), mounted on `#dailyzenquote-settings`; saves via `PUT /settings/mode`. Options, state and save live in `src/composables/useModeSetting.ts`.
 
 The widget uses **`src/composables/useWidgetContent.ts`**: reads `mode` from initial state (`loadState`), fetches `/quote` or `/onthisday`, builds a labelled item list, and **shuffles client-side** (Fisher–Yates) so entry order differs from the API on each load (the backend cache stays deterministic). Exposes `items`, `index`, `currentItem`, `hasMultiple`, `next`/`prev`, `loading`, `error`, `mode`.
 
@@ -43,8 +43,7 @@ Widget reads its mode from `IInitialState` → composable fetches `/quote` or `/
 
 The Makefile is the shared one (nextcloud `app-project-files` skill): `make lint`,
 `make test`, `make psalm`, `make openapi`, `make check`. Release and staging
-targets are Martin's. `make lint` needs an npm `ts:check` script, which is still
-missing (`docs/backlog.md`).
+targets are Martin's.
 
 ## Gotchas
 

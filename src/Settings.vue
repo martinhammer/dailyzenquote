@@ -1,42 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { t } from '@nextcloud/l10n'
-import { loadState } from '@nextcloud/initial-state'
-import { generateOcsUrl } from '@nextcloud/router'
-import { showError, showSuccess } from '@nextcloud/dialogs'
-import axios from '@nextcloud/axios'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
+import { useModeSetting } from './composables/useModeSetting.ts'
 
-const options = [
-	{ value: 'quote', label: t('dailyzenquote', 'Daily Zen Quote') },
-	{ value: 'events', label: t('dailyzenquote', 'On This Day - Events') },
-	{ value: 'births_deaths', label: t('dailyzenquote', 'On This Day - Notable Births and Deaths') },
-	{ value: 'all', label: t('dailyzenquote', 'On This Day - All') },
-]
-
-const mode = ref(loadState('dailyzenquote', 'mode', 'quote'))
-const saving = ref(false)
-
-async function save(value) {
-	const previous = mode.value
-	mode.value = value
-	saving.value = true
-	try {
-		const url = generateOcsUrl('apps/dailyzenquote/settings/mode')
-		await axios.put(url, { mode: value }, {
-			params: { format: 'json' },
-			headers: { 'OCS-APIRequest': 'true' },
-		})
-		showSuccess(t('dailyzenquote', 'Setting saved'))
-	} catch {
-		mode.value = previous
-		showError(t('dailyzenquote', 'Could not save setting'))
-	} finally {
-		saving.value = false
-	}
-}
+const { options, mode, saving, save } = useModeSetting()
 </script>
 
 <template>
